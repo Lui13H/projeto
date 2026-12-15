@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Teórico — Arquitetura e IA</title>
+  <meta name="claude:search" content="Quiz de múltipla escolha com questões teóricas de Arquitetura de Computadores e de Inteligência Artificial (redes neurais e SVM); a matéria é escolhida no topo da página. Arquitetura: substituição na cache, políticas de escrita, memórias ROM e Flash, NOR vs NAND, registradores e instruções. Questões certas vão pro fim da fila e erradas voltam 10 questões depois, com as alternativas reembaralhadas. Tema escuro, com sequência, recorde e pontos fracos por tema." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <h1 id="appTitle">Quiz Teórico</h1>
+        <p>Acerto vai pro fim da fila • Erro vai pro meio da fila</p>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnWeakPoints">Pontos fracos</button>
+        <button type="button" id="btnReset">Reiniciar fila</button>
+      </div>
+    </div>
+
+    <div class="subject-bar" id="subjectBar" role="tablist" aria-label="Matéria"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Sequência atual</div>
+        <div class="stat-value accent" id="statStreak">0 / 28</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Recorde</div>
+        <div class="stat-value gold" id="statRecord">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Acertos totais</div>
+        <div class="stat-value ok" id="statHits">0</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="masteryText">Questões acertadas ao menos 1x: 0 de 28</span>
+        <span id="masteryPct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-header">
+        <span class="topic-badge" id="topicBadge">Tópico</span>
+        <span class="q-history first-time" id="historyBadge">1ª vez nesta questão</span>
+      </div>
+      <div class="q-prompt" id="qPrompt">Carregando...</div>
+      <div class="options-list" id="optionsList"></div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        <div>
+          <div class="feedback-msg" id="feedbackMsg"></div>
+          <div class="feedback-sub" id="feedbackSub"></div>
+        </div>
+        <button type="button" class="primary" id="btnNext">Próxima questão →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pontos Fracos por Tema -->
+  <div class="modal-backdrop" id="weakModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Pontos fracos por tema</h2>
+        <button type="button" id="btnCloseWeak">Fechar</button>
+      </div>
+      <p>Temas ordenados dos que tiveram mais erros / menor aproveitamento para os mais dominados.</p>
+      <div class="weak-list" id="weakList"></div>
+    </div>
+  </div>
+
+  <!-- Modal Sequência Completa -->
+  <div class="modal-backdrop" id="congratsModal">
+    <div class="modal-box congrats">
+      <h2>Sequência máxima atingida!</h2>
+      <p id="modalDesc">Você acertou todas as questões teóricas em sequência sem errar nenhuma no meio.</p>
+      <div class="modal-actions">
+        <button type="button" class="primary" id="btnKeepGoing">Continuar praticando</button>
+        <button type="button" id="btnModalReset">Começar do zero</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bancos de questões: um arquivo por matéria -->
+  <script src="questoes-arq.js"></script>
+  <script src="questoes-ia.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
