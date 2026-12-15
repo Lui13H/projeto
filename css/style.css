@@ -531,3 +531,92 @@ button.primary:hover {
   justify-content: center;
   flex-wrap: wrap;
 }
+
+/* Botão Pescar e área de dica */
+.hint-area {
+  margin-bottom: 14px;
+}
+
+.hint-btn {
+  font-size: 0.82rem;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text-dim);
+}
+
+.hint-btn:hover:not(:disabled) {
+  background: var(--warn-bg);
+  border-color: rgba(245, 158, 11, 0.4);
+  border-style: solid;
+  color: var(--warn);
+}
+
+.hint-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.hint-text {
+  display: none;
+  margin-top: 10px;
+  padding: 11px 14px;
+  background: var(--warn-bg);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.hint-text.show {
+  display: block;
+}
+
+/* Modal de boas-vindas */
+.welcome-box {
+  text-align: center;
+}
+
+.welcome-box h2 {
+  font-size: 1.3rem;
+  margin-bottom: 6px;
+}
+
+.welcome-subjects {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.welcome-subject-btn {
+  width: 100%;
+  padding: 16px 20px;
+  border-radius: 14px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.welcome-subject-btn:hover {
+  background: var(--accent-soft);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: var(--accent);
+}
+
+.welcome-subject-name {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.welcome-subject-count {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}

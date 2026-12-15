@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Quiz Teórico — Arquitetura e IA</title>
   <meta name="claude:search" content="Quiz de múltipla escolha com questões teóricas de Arquitetura de Computadores e de Inteligência Artificial (redes neurais e SVM); a matéria é escolhida no topo da página. Arquitetura: substituição na cache, políticas de escrita, memórias ROM e Flash, NOR vs NAND, registradores e instruções. Questões certas vão pro fim da fila e erradas voltam 10 questões depois, com as alternativas reembaralhadas. Tema escuro, com sequência, recorde e pontos fracos por tema." />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div class="app">
@@ -53,6 +53,12 @@
         <span class="q-history first-time" id="historyBadge">1ª vez nesta questão</span>
       </div>
       <div class="q-prompt" id="qPrompt">Carregando...</div>
+
+      <div class="hint-area" id="hintArea">
+        <button type="button" id="btnHint" class="hint-btn">Pescar</button>
+        <div class="hint-text" id="hintText"></div>
+      </div>
+
       <div class="options-list" id="optionsList"></div>
 
       <div class="feedback-bar" id="feedbackBar">
@@ -62,6 +68,15 @@
         </div>
         <button type="button" class="primary" id="btnNext">Próxima questão →</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Boas-vindas: escolha de matéria -->
+  <div class="modal-backdrop" id="welcomeModal">
+    <div class="modal-box welcome-box">
+      <h2>Qual matéria você quer estudar hoje?</h2>
+      <p>Escolha uma matéria para começar o quiz.</p>
+      <div class="welcome-subjects" id="welcomeSubjects"></div>
     </div>
   </div>
 
@@ -90,8 +105,8 @@
   </div>
 
   <!-- Bancos de questões: um arquivo por matéria -->
-  <script src="questoes-arq.js"></script>
-  <script src="questoes-ia.js"></script>
-  <script src="app.js"></script>
+  <script src="js/data/questoes-arq.js"></script>
+  <script src="js/data/questoes-ia.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

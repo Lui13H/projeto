@@ -107,7 +107,8 @@ const el = {
   btnNext: $("btnNext"), btnReset: $("btnReset"), btnWeak: $("btnWeakPoints"),
   weakModal: $("weakModal"), weakList: $("weakList"), btnCloseWeak: $("btnCloseWeak"),
   congratsModal: $("congratsModal"), modalDesc: $("modalDesc"),
-  btnKeepGoing: $("btnKeepGoing"), btnModalReset: $("btnModalReset")
+  btnKeepGoing: $("btnKeepGoing"), btnModalReset: $("btnModalReset"),
+  hintArea: $("hintArea"), btnHint: $("btnHint"), hintText: $("hintText")
 };
 
 // =====================================================================
@@ -146,6 +147,18 @@ function loadQuestion() {
   el.topic.textContent = q.topic;
   el.prompt.textContent = q.prompt;
   renderHistory(q);
+
+  // Dica (Pescar)
+  if (q.hint) {
+    el.hintArea.style.display = "";
+    el.hintText.textContent = q.hint;
+    el.hintText.classList.remove("show");
+    el.btnHint.textContent = "Pescar";
+    el.btnHint.disabled = false;
+  } else {
+    el.hintArea.style.display = "none";
+  }
+
   el.feedbackBar.className = "feedback-bar";
   el.options.innerHTML = "";
 
@@ -309,6 +322,11 @@ el.btnReset.addEventListener("click", () => {
   resetArmed = setTimeout(() => { resetArmed = null; el.btnReset.textContent = "Reiniciar fila"; }, 3000);
 });
 el.btnWeak.addEventListener("click", openWeak);
+el.btnHint.addEventListener("click", () => {
+  el.hintText.classList.add("show");
+  el.btnHint.textContent = "Dica revelada";
+  el.btnHint.disabled = true;
+});
 el.btnCloseWeak.addEventListener("click", () => el.weakModal.classList.remove("show"));
 el.weakModal.addEventListener("click", e => { if (e.target === el.weakModal) el.weakModal.classList.remove("show"); });
 el.btnKeepGoing.addEventListener("click", () => el.congratsModal.classList.remove("show"));
@@ -369,3 +387,29 @@ Object.entries(SUBJECTS).forEach(([id, s]) => {
 
 renderSubjectUI();
 loadQuestion();
+
+// =====================================================================
+// MODAL DE BOAS-VINDAS (aparece na primeira visita, sem matéria salva)
+// =====================================================================
+const welcomeModal = $("welcomeModal");
+const welcomeSubjects = $("welcomeSubjects");
+
+Object.entries(SUBJECTS).forEach(([id, s]) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "welcome-subject-btn";
+  btn.innerHTML = `
+    <span class="welcome-subject-name">${s.name}</span>
+    <span class="welcome-subject-count">${s.questions.length} questões</span>`;
+  btn.addEventListener("click", () => {
+    welcomeModal.classList.remove("show");
+    switchSubject(id);
+  });
+  welcomeSubjects.appendChild(btn);
+});
+
+if (savedSubject === null) welcomeModal.classList.add("show");
+
+welcomeModal.addEventListener("click", e => {
+  if (e.target === welcomeModal) welcomeModal.classList.remove("show");
+});
