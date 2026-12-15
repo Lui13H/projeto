@@ -267,10 +267,7 @@ function answer(pos) {
   renderStats();
   renderHistory(q);
   el.btnNext.focus({ preventScroll: true });
-  // Desce a tela até o feedback e o botão "Próxima questão"
-  requestAnimationFrame(() => {
-    el.feedbackBar.scrollIntoView({ behavior: "smooth", block: "end" });
-  });
+  // Ao responder, a tela fica parada pra dar pra ler alternativas e explicações.
 
   if (state.streak >= TOTAL && !state.congratsShown) {
     state.congratsShown = true;
