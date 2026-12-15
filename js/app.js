@@ -16,6 +16,25 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 let SUBJECT, QUESTIONS, STORAGE_KEY, TOTAL, byId;
 
+// =====================================================================
+// NÚMEROS DECIMAIS — "1,5" vira um bloquinho único na tela, pra não
+// confundir a vírgula decimal com a vírgula que separa valores.
+// =====================================================================
+const DECIMAL_RE = /(?<![\p{L}\d])[−-]?\d+,\d+/gu;
+function setRich(node, text) {
+  node.textContent = "";
+  let last = 0;
+  for (const m of String(text).matchAll(DECIMAL_RE)) {
+    if (m.index > last) node.append(text.slice(last, m.index));
+    const span = document.createElement("span");
+    span.className = "num";
+    span.textContent = m[0];
+    node.append(span);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) node.append(text.slice(last));
+}
+
 function applySubject(id) {
   SUBJECT = SUBJECTS[id] ? id : "arq";
   const s = SUBJECTS[SUBJECT];
@@ -145,13 +164,13 @@ function loadQuestion() {
   current = { q, order, answered: false, pickedPos: null };
 
   el.topic.textContent = q.topic;
-  el.prompt.textContent = q.prompt;
+  setRich(el.prompt, q.prompt);
   renderHistory(q);
 
   // Dica (Pescar)
   if (q.hint) {
     el.hintArea.style.display = "";
-    el.hintText.textContent = q.hint;
+    setRich(el.hintText, q.hint);
     el.hintText.classList.remove("show");
     el.btnHint.textContent = "Pescar";
     el.btnHint.disabled = false;
@@ -177,8 +196,8 @@ function loadQuestion() {
         <div class="opt-tags"></div>
       </div>
       <div class="opt-explain"></div>`;
-    btn.querySelector(".opt-text").textContent = opt.text;
-    btn.querySelector(".opt-explain").textContent = opt.explain;
+    setRich(btn.querySelector(".opt-text"), opt.text);
+    setRich(btn.querySelector(".opt-explain"), opt.explain);
     btn.addEventListener("click", () => answer(pos));
     el.options.appendChild(btn);
   });

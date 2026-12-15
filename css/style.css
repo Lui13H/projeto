@@ -620,3 +620,19 @@ button.primary:hover {
   font-weight: 400;
   color: var(--text-muted);
 }
+
+/* Número decimal destacado como um bloco só (ex.: 1,5) */
+.num {
+  display: inline;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  padding: 0 5px;
+  margin: 0 1px;
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  line-height: 1.35;
+}
