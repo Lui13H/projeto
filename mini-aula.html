@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-Aula — Inteligência Artificial</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121216;
+      --surface-2: #18181f;
+      --surface-3: #20202a;
+      --border: #27272a;
+      --border-soft: #1e1e24;
+      --text: #f4f4f6;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251,191,36,.14);
+      --ok: #22c55e;
+      --ok-bg: rgba(34,197,94,.12);
+      --ok-border: rgba(34,197,94,.45);
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245,158,11,.14);
+      --warn-border: rgba(245,158,11,.35);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167,139,250,.14);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      background:var(--bg);
+      color:var(--text);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+      line-height:1.6;
+      padding:0 0 80px;
+    }
+
+    /* ── HEADER ── */
+    .page-header{
+      background:var(--surface);
+      border-bottom:1px solid var(--border);
+      padding:18px 20px 14px;
+      position:sticky;top:0;z-index:50;
+      display:flex;flex-wrap:wrap;
+      align-items:center;justify-content:space-between;gap:10px;
+    }
+    .page-header h1{font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:-.02em}
+    .page-header p{font-size:.8rem;color:var(--text-dim);margin-top:1px}
+    .btn-quiz{
+      background:var(--accent);color:#06131c;border:none;border-radius:10px;
+      padding:9px 18px;font-size:.88rem;font-weight:700;cursor:pointer;
+      text-decoration:none;display:inline-block;transition:background .15s;
+    }
+    .btn-quiz:hover{background:#56c8fa}
+
+    /* ── PROGRESS BAR ── */
+    .read-progress{
+      position:fixed;top:0;left:0;height:3px;
+      background:linear-gradient(90deg,var(--accent),var(--ok));
+      width:0%;z-index:200;transition:width .1s linear;
+    }
+
+    /* ── LAYOUT ── */
+    .wrap{max-width:860px;margin:0 auto;padding:0 18px}
+
+    /* ── ÍNDICE ── */
+    .toc{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:16px;padding:20px 22px;margin:24px 0 10px;
+    }
+    .toc h2{font-size:.9rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-dim);margin-bottom:14px}
+    .toc a{
+      display:block;font-size:.85rem;color:var(--text-muted);
+      text-decoration:none;padding:4px 0;border-bottom:1px solid transparent;transition:color .12s;
+    }
+    .toc a:hover{color:var(--accent)}
+    .toc-num{
+      display:inline-block;width:20px;font-size:.72rem;
+      font-weight:700;color:var(--text-dim);
+    }
+
+    /* ── TOPIC CARD ── */
+    .topic{
+      background:var(--surface);border:1px solid var(--border);
+      border-radius:16px;padding:22px;margin:14px 0;
+    }
+    .topic-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+    .topic-icon{
+      width:36px;height:36px;border-radius:10px;
+      display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+    }
+    .topic-header h3{font-size:1.05rem;font-weight:700;color:var(--text)}
+    .topic-header .qs{font-size:.74rem;color:var(--text-dim);margin-top:1px}
+
+    /* ── TERMOS ── */
+    .term-grid{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+    .term{background:var(--surface-2);border:1px solid var(--border-soft);border-radius:11px;padding:11px 14px}
+    .term-name{font-size:.88rem;font-weight:700;color:var(--accent);margin-bottom:4px}
+    .term-desc{font-size:.84rem;color:var(--text-muted);line-height:1.55}
+    .term-desc code{
+      background:var(--surface-3);border-radius:5px;padding:1px 5px;
+      font-size:.82rem;color:var(--gold);font-family:monospace;
+    }
+
+    /* ── BIZU BOX ── */
+    .bizu{
+      background:var(--warn-bg);border:1px solid var(--warn-border);
+      border-radius:12px;padding:13px 15px;margin-top:12px;
+    }
+    .bizu-title{
+      font-size:.76rem;font-weight:700;text-transform:uppercase;
+      letter-spacing:.05em;color:var(--warn);margin-bottom:7px;
+      display:flex;align-items:center;gap:6px;
+    }
+    .bizu ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+    .bizu ul li{font-size:.84rem;color:var(--text-muted);padding-left:16px;position:relative}
+    .bizu ul li::before{content:"›";position:absolute;left:0;color:var(--warn);font-weight:700}
+
+    /* ── COMPARE TABLE ── */
+    .compare{
+      width:100%;border-collapse:collapse;font-size:.82rem;
+      margin-top:12px;border-radius:10px;overflow:hidden;
+    }
+    .compare th{
+      background:var(--surface-3);color:var(--text-muted);text-align:left;
+      padding:9px 12px;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;
+    }
+    .compare td{padding:9px 12px;border-top:1px solid var(--border-soft);color:var(--text-muted)}
+    .compare tr:hover td{background:var(--surface-2)}
+    .compare td:first-child{font-weight:700;color:var(--text)}
+    .ok-cell{color:var(--ok) !important}
+    .err-cell{color:var(--err) !important}
+    .warn-cell{color:var(--warn) !important}
+
+    /* ── FORMULA ── */
+    .formula{
+      background:var(--surface-3);border:1px solid var(--border);border-radius:10px;
+      padding:11px 14px;font-family:monospace;font-size:.9rem;color:var(--gold);margin:10px 0;
+    }
+
+    /* ── BADGES ── */
+    .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700}
+    .badge.ok{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-border)}
+    .badge.err{background:rgba(239,68,68,.12);color:var(--err);border:1px solid rgba(239,68,68,.4)}
+    .badge.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+    .badge.accent{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(56,189,248,.35)}
+
+    /* ── FOOTER ── */
+    .footer-cta{text-align:center;padding:40px 20px}
+    .footer-cta p{font-size:.9rem;color:var(--text-muted);margin-bottom:14px}
+
+    @media(max-width:520px){
+      .topic{padding:16px}
+      .compare{font-size:.78rem}
+      .compare th,.compare td{padding:7px 9px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="read-progress" id="readProgress"></div>
+
+<!-- ── HEADER ── -->
+<header class="page-header">
+  <div>
+    <h1>🤖 Mini-Aula — Inteligência Artificial</h1>
+    <p>Estude os conceitos antes de responder as questões</p>
+  </div>
+  <a class="btn-quiz" href="index.html">Ir para o Quiz →</a>
+</header>
+
+<div class="wrap">
+
+  <!-- ── ÍNDICE ── -->
+  <nav class="toc" aria-label="Índice">
+    <h2>Índice — 8 tópicos</h2>
+    <a href="#mp-perceptron"><span class="toc-num">01</span> Neurônio M-P &amp; Perceptron</a>
+    <a href="#portas-xor"><span class="toc-num">02</span> Portas Lógicas &amp; XOR</a>
+    <a href="#mlp-retro"><span class="toc-num">03</span> MLP &amp; Retropropagação</a>
+    <a href="#treinamento"><span class="toc-num">04</span> Treinamento &amp; Otimização</a>
+    <a href="#overfitting"><span class="toc-num">05</span> Overfitting &amp; Regularização</a>
+    <a href="#dimensionamento"><span class="toc-num">06</span> Dimensionamento da Rede</a>
+    <a href="#svm-margem"><span class="toc-num">07</span> SVM: Hiperplano &amp; Margem</a>
+    <a href="#svm-kernel"><span class="toc-num">08</span> SVM: Margem Flexível &amp; Kernel</a>
+  </nav>
+
+  <!-- ══════════════
+       01 — Neurônio M-P e Perceptron
+  ══════════════ -->
+  <section class="topic" id="mp-perceptron">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--accent-soft);color:var(--accent)">🧠</div>
+      <div>
+        <h3>01 · Neurônio M-P &amp; Perceptron</h3>
+        <div class="qs">6 questões</div>
+      </div>
+    </div>
+
+    <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px">
+      O neurônio de McCulloch-Pitts (M-P) é o modelo matemático mais simples de um neurônio biológico. O Perceptron adiciona a capacidade de aprendizagem.
+    </p>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Analogia: Neurônio Biológico → M-P</div>
+        <div class="term-desc">
+          <strong style="color:var(--accent)">Dendritos</strong> → entradas (x₁, x₂, ...)<br>
+          <strong style="color:var(--accent)">Sinapses</strong> → pesos sinápticos (w₁, w₂, ...)<br>
+          <strong style="color:var(--accent)">Corpo celular</strong> → somatório ponderado (u = Σwᵢxᵢ − θ)<br>
+          <strong style="color:var(--accent)">Axônio</strong> → função degrau ON/OFF (y = 1 se u &gt; 0, senão 0)
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Regra de Ativação do Neurônio M-P</div>
+        <div class="term-desc">
+          <code>u = w₁x₁ + w₂x₂ − θ</code><br>
+          <code>y = 1 se u &gt; 0, y = 0 caso contrário</code><br><br>
+          θ é o limiar de ativação. O neurônio "dispara" (y = 1) quando a soma ponderada das entradas supera o limiar.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Perceptron Simples = M-P + Regra de Aprendizagem</div>
+        <div class="term-desc">
+          O M-P tem pesos fixos — não aprende. O Perceptron <em>ajusta automaticamente</em> os pesos e o limiar a cada exemplo de treino. Mas resolve apenas problemas <strong style="color:var(--warn)">linearmente separáveis</strong> (fronteira = reta/hiperplano).
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Regra de Atualização do Perceptron</div>
+        <div class="term-desc">
+          Com erro <code>e = d − y</code> (desejado menos obtido) e taxa de aprendizado η:<br><br>
+          <code>w ← w + η · e · x</code><br>
+          <code>θ ← θ − η · e</code><br><br>
+          O sinal negativo no limiar existe porque θ <em>subtrai</em> em u: quando e &gt; 0 (deveria ter disparado mas não disparou), os pesos sobem E o limiar desce — ambos elevam u para o próximo exemplo.
+        </div>
+      </div>
+    </div>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>O <strong>axônio</strong> é a função degrau (a chave ON-OFF) — não é o dendrito nem o corpo celular</li>
+        <li>M-P não aprende | Perceptron = M-P + ajuste de pesos por exemplos</li>
+        <li>θ subtrai em u → atualização de θ tem sinal contrário ao de w</li>
+        <li>Perceptron só resolve problemas com fronteira linear — limitação geométrica, não de épocas</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       02 — Portas Lógicas e XOR
+  ══════════════ -->
+  <section class="topic" id="portas-xor">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--gold-soft);color:var(--gold)">🔀</div>
+      <div>
+        <h3>02 · Portas Lógicas &amp; XOR</h3>
+        <div class="qs">4 questões</div>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Porta AND — (w₁ = 1, w₂ = 1, θ = 1,5)</div>
+        <div class="term-desc">
+          <code>u = x₁ + x₂ − 1,5</code><br>
+          Só dispara quando x₁ = x₂ = 1 (u = 0,5 &gt; 0). Para qualquer outra combinação, u ≤ 0.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Porta OR — (w₁ = 1, w₂ = 1, θ = 0,5)</div>
+        <div class="term-desc">
+          <code>u = x₁ + x₂ − 0,5</code><br>
+          Dispara quando qualquer entrada = 1. θ = 0,5 é menor que qualquer soma com pelo menos um 1.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Porta NOT — (w = −1, θ = −0,5)</div>
+        <div class="term-desc">
+          <code>u = −x + 0,5</code><br>
+          x = 0 → u = 0,5 (y = 1) ✓ | x = 1 → u = −0,5 (y = 0) ✓<br>
+          Peso negativo "inverte" o efeito da entrada.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">XOR — Não é linearmente separável</div>
+        <div class="term-desc">
+          Tabela verdade: (0,0)→0 | (0,1)→1 | (1,0)→1 | (1,1)→0<br>
+          Os 1's e 0's se alternam nos vértices do quadrado — nenhuma reta os separa.<br><br>
+          <strong style="color:var(--ok)">Solução mínima:</strong> <strong>3 neurônios em 2 camadas</strong> (2 neurônios ocultos + 1 de saída). Os ocultos criam duas fronteiras lineares; o de saída combina as respostas.
+        </div>
+      </div>
+    </div>
+
+    <table class="compare">
+      <thead><tr><th>Porta</th><th>w₁, w₂</th><th>θ</th><th>Regra</th></tr></thead>
+      <tbody>
+        <tr><td>AND</td><td>1, 1</td><td>1,5</td><td>Dispara só com as duas entradas = 1</td></tr>
+        <tr><td>OR</td><td>1, 1</td><td>0,5</td><td>Dispara com qualquer entrada = 1</td></tr>
+        <tr><td>NOT</td><td>−1</td><td>−0,5</td><td>Inverte a entrada única</td></tr>
+        <tr><td>XOR</td><td colspan="2" style="text-align:center" class="err-cell">Impossível com 1 neurônio</td><td>Precisa de 3 em 2 camadas</td></tr>
+      </tbody>
+    </table>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>AND: θ = 1,5 → "precisa dos dois" | OR: θ = 0,5 → "basta um"</li>
+        <li>NOT: peso negativo inverte — única entrada, w = −1, θ = −0,5</li>
+        <li>XOR = 3 neurônios em 2 camadas — sem camada oculta é impossível</li>
+        <li>Mais épocas ou taxa de aprendizado menor não resolvem o XOR no Perceptron simples — a limitação é <em>geométrica</em></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       03 — MLP e Retropropagação
+  ══════════════ -->
+  <section class="topic" id="mlp-retro">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--ok-bg);color:var(--ok)">🕸️</div>
+      <div>
+        <h3>03 · MLP &amp; Retropropagação</h3>
+        <div class="qs">5 questões</div>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">O que muda do M-P para a MLP?</div>
+        <div class="term-desc">
+          A função degrau (binária, não derivável) é substituída por <strong style="color:var(--accent)">funções sigmoidais</strong> — contínuas, deriváveis, com saída contínua. Isso permite o treinamento por retropropagação.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Por que a função de ativação precisa ser derivável?</div>
+        <div class="term-desc">
+          Para que a <strong style="color:var(--accent)">retropropagação</strong> funcione. O algoritmo calcula o gradiente do erro em relação a cada peso usando a <em>regra da cadeia</em> — sem derivada, o gradiente não existe e os pesos não podem ser ajustados.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Sigmoide Logística</div>
+        <div class="term-desc">
+          <code>y = 1 / (1 + e⁻ᵘ)</code>  — saída contínua entre 0 e 1.<br><br>
+          <strong style="color:var(--ok)">Grande vantagem:</strong> derivada em função da própria saída:<br>
+          <code>y′ = y · (1 − y)</code><br>
+          Basta reaproveitar o y já calculado — sem recalcular nada.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Retropropagação (Backpropagation)</div>
+        <div class="term-desc">
+          Minimiza a função-custo pelo <em>gradiente descendente</em>, propagando o erro da camada de saída para as camadas ocultas, camada a camada, usando a <em>regra da cadeia</em>.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Aproximador Universal de Funções</div>
+        <div class="term-desc">
+          <strong style="color:var(--ok)">1 camada oculta</strong> → aproxima qualquer função <em>contínua</em><br>
+          <strong style="color:var(--gold)">2 camadas ocultas</strong> → aproxima também funções <em>descontínuas</em><br><br>
+          Isso não garante ausência de overfitting — aproximar bem e generalizar bem são coisas diferentes.
+        </div>
+      </div>
+    </div>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>M-P: função degrau (binária) → MLP: sigmoide (contínua, derivável)</li>
+        <li>Sigmoide: <strong>y′ = y(1−y)</strong> → derivada grátis a partir da saída já calculada</li>
+        <li>1 camada oculta = funções contínuas | 2 camadas = descontínuas também</li>
+        <li>Retropropagação = gradiente descendente + regra da cadeia (de trás pra frente)</li>
+        <li>Os pesos continuam existindo e sendo ajustados na MLP</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       04 — Treinamento e Otimização
+  ══════════════ -->
+  <section class="topic" id="treinamento">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--warn-bg);color:var(--warn)">⚙️</div>
+      <div>
+        <h3>04 · Treinamento &amp; Otimização</h3>
+        <div class="qs">5 questões</div>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Paralisia da Rede (Saturação da Sigmoide)</div>
+        <div class="term-desc">
+          Quando os pesos iniciais são grandes, as ativações vão para as extremidades da sigmoide — região onde a derivada é <em>quase zero</em>. O gradiente some e o treino estagna desde o início.<br><br>
+          <strong style="color:var(--ok)">Solução:</strong> inicializar os pesos com valores <em>pequenos</em>.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Taxa de Aprendizado (η)</div>
+        <div class="term-desc">
+          <strong style="color:var(--err)">η grande demais</strong> → erro oscila e pode crescer ao longo das épocas (pula sobre o vale no gradiente descendente)<br>
+          <strong style="color:var(--warn)">η pequena demais</strong> → treino muito lento, mas estável<br>
+          Encontrar o valor ideal é um hiperparâmetro crítico.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Early Stopping</div>
+        <div class="term-desc">
+          Monitora o erro de <em>validação</em> durante o treino. Quando ele começa a subir (mesmo com o erro de treino ainda caindo), para o treino e mantém os pesos do <strong style="color:var(--ok)">ponto mínimo de validação</strong>. Evita overfitting diretamente.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Gradiente em Lotes vs. SGD</div>
+        <div class="term-desc">
+          <strong style="color:var(--accent)">Batch (lotes completos):</strong> usa <em>todos</em> os N exemplos a cada passo → preciso, lento<br>
+          <strong style="color:var(--gold)">SGD (Estocástico):</strong> usa 1 ou poucos exemplos a cada passo → rápido, ruidoso<br>
+          <strong style="color:var(--ok)">Mini-batch:</strong> compromisso entre os dois — é o mais usado na prática
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">LBFGS — Método Quase-Newton</div>
+        <div class="term-desc">
+          Aproxima a <em>Hessiana inversa</em> (derivadas de segunda ordem) guardando apenas um pequeno histórico de gradientes recentes, sem calcular/armazenar a Hessiana completa. É um <strong style="color:var(--accent)">otimizador</strong>, não um regularizador.
+        </div>
+      </div>
+    </div>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>Paralisia ≠ Underfitting → paralisia é saturação por pesos grandes no início; underfitting é rede pequena demais</li>
+        <li>η grande → erro oscila e cresce | η pequena → lento mas estável (não oscila)</li>
+        <li>Early stopping = "para na iteração 12 e guarda esses pesos" — usa curva de <em>validação</em>, não de treino</li>
+        <li>SGD = ruidoso mas rápido | Batch = preciso mas lento | Mini-batch = meio a meio</li>
+        <li>LBFGS = otimizador quase-Newton → <em>aproxima</em> Hessiana — não é regularização</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       05 — Overfitting e Regularização
+  ══════════════ -->
+  <section class="topic" id="overfitting">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:rgba(239,68,68,.12);color:var(--err)">⚠️</div>
+      <div>
+        <h3>05 · Overfitting &amp; Regularização</h3>
+        <div class="qs">4 questões</div>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Viés vs. Variância — O dilema central</div>
+        <div class="term-desc">
+          <strong style="color:var(--warn)">Underfitting</strong> → rede <em>pequena/simples</em> → <strong>viés alto</strong>, variância baixa → erra de forma sistemática e estável<br><br>
+          <strong style="color:var(--err)">Overfitting</strong> → rede <em>grande demais</em> → viés baixo, <strong>variância alta</strong> → memoriza o ruído, muito instável em novos dados
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">L1 vs. L2 (Weight Decay)</div>
+        <div class="term-desc">
+          <strong style="color:var(--accent)">L1</strong> → penalidade <code>|w|</code> → reduz por uma <em>quantidade constante</em> → tende a zerar pesos completamente (produz esparsidade)<br><br>
+          <strong style="color:var(--gold)">L2</strong> → penalidade <code>w²</code> → reduz <em>proporcionalmente</em> ao tamanho do peso → encolhe suavemente, sem zerar<br><br>
+          Ambas mantêm os pesos pequenos, evitando que a sigmoide sature e reduzindo o overfitting.
+        </div>
+      </div>
+    </div>
+
+    <table class="compare">
+      <thead><tr><th>Situação</th><th>Viés</th><th>Variância</th><th>Diagnóstico</th></tr></thead>
+      <tbody>
+        <tr><td>Rede muito pequena</td><td class="err-cell">Alto</td><td class="ok-cell">Baixa</td><td>Underfitting</td></tr>
+        <tr><td>Rede muito grande</td><td class="ok-cell">Baixo</td><td class="err-cell">Alta</td><td>Overfitting</td></tr>
+        <tr><td>Bem calibrada</td><td class="ok-cell">Baixo</td><td class="ok-cell">Baixa</td><td>Ideal ✓</td></tr>
+      </tbody>
+    </table>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>Underfitting = rede <strong>pequena</strong> → <strong>viés alto</strong> (erra sempre da mesma forma)</li>
+        <li>Overfitting = rede <strong>grande</strong> → <strong>variância alta</strong> (muda muito com novos dados)</li>
+        <li>L1 = quantidade fixa → zera pesos | L2 = proporcional → encolhe suavemente</li>
+        <li>Weight decay e early stopping podem ser usados juntos — não se excluem</li>
+        <li>Regularização reduz pesos → ativa a sigmoide na região linear (derivada ≠ 0)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       06 — Dimensionamento
+  ══════════════ -->
+  <section class="topic" id="dimensionamento">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--purple-soft);color:var(--purple)">📐</div>
+      <div>
+        <h3>06 · Dimensionamento da Rede</h3>
+        <div class="qs">3 questões</div>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Regra de Kolmogorov</div>
+        <div class="term-desc">
+          <div class="formula">q = 2p + 1</div>
+          p = número de entradas. <em>Não depende das saídas.</em><br>
+          Exemplo: p = 5 → q = 11 neurônios ocultos.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Regra da Raiz Quadrada</div>
+        <div class="term-desc">
+          <div class="formula">q = √(p · m)</div>
+          p = entradas, m = saídas. Depende dos dois.<br>
+          Exemplo: p = 8, m = 2 → q = √16 = 4 neurônios ocultos.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Regra de Baum-Haussler</div>
+        <div class="term-desc">
+          <div class="formula">N &gt; Z / ε</div>
+          N = exemplos de treino | Z = número total de parâmetros da rede | ε = tolerância de erro.<br><br>
+          Quanto mais parâmetros (neurônios), mais exemplos de treino são necessários para generalizar bem. <em>ε não é a taxa de aprendizado.</em>
+        </div>
+      </div>
+    </div>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>Kolmogorov: <strong>q = 2p + 1</strong> → só depende das <em>entradas</em> p (ignora saídas)</li>
+        <li>Raiz quadrada: <strong>q = √(p·m)</strong> → depende de entradas E saídas</li>
+        <li>Baum-Haussler: mais parâmetros → precisa de mais <em>exemplos</em> (não mais neurônios)</li>
+        <li>ε em Baum-Haussler = tolerância de erro, <strong>não</strong> taxa de aprendizado</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       07 — SVM: Hiperplano e Margem
+  ══════════════ -->
+  <section class="topic" id="svm-margem">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--accent-soft);color:var(--accent)">📏</div>
+      <div>
+        <h3>07 · SVM: Hiperplano &amp; Margem</h3>
+        <div class="qs">6 questões</div>
+      </div>
+    </div>
+
+    <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px">
+      A SVM (Support Vector Machine) encontra o hiperplano que separa duas classes com a <strong style="color:var(--ok)">maior margem possível</strong> — tornando o modelo mais robusto a novos dados.
+    </p>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Hiperplano de Margem Máxima</div>
+        <div class="term-desc">
+          Entre todos os infinitos hiperplanos que separam corretamente as classes, a SVM escolhe o que <em>maximiza a distância mínima</em> a qualquer ponto de treino. O Perceptron aceita qualquer separador; a SVM busca o melhor.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Vetores de Suporte (α &gt; 0)</div>
+        <div class="term-desc">
+          Os pontos de treino <em>mais próximos do hiperplano</em>. Apenas eles definem a posição do hiperplano — todos os outros têm α = 0 e podem ser removidos sem alterar nada.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Fórmula da Margem</div>
+        <div class="term-desc">
+          Os dois hiperplanos de suporte satisfazem <code>w·x + b = ±1</code>. A distância entre eles é:
+          <div class="formula">margem = 2 / ‖w‖</div>
+          Maximizar a margem equivale a minimizar ‖w‖².
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Classificação de um Novo Ponto</div>
+        <div class="term-desc">
+          Pelo sinal de <code>w·x + b</code>:<br>
+          Positivo → classe <strong style="color:var(--ok)">+1</strong> | Negativo → classe <strong style="color:var(--err)">−1</strong>
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">SVM para Regressão e Dados não Separáveis</div>
+        <div class="term-desc">
+          A SVM tem versões para <em>classificação e regressão</em>. A margem flexível e o truque do kernel tratam dados que não são linearmente separáveis. Não se limita a dois casos.
+        </div>
+      </div>
+    </div>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>SVM escolhe o hiperplano de <strong>margem máxima</strong> — Perceptron aceita o primeiro que encontrar</li>
+        <li>Vetores de suporte = pontos com α &gt; 0 (os mais próximos) — os únicos que importam</li>
+        <li>Margem = <strong>2/‖w‖</strong> → menor ‖w‖ = maior margem</li>
+        <li>Classificação = sinal de w·x + b (positivo = +1, negativo = −1)</li>
+        <li>SVM não usa centroides — isso é k-NN</li>
+        <li>SVM tem <strong>mínimo global garantido</strong> (problema convexo) — diferente das redes neurais</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ══════════════
+       08 — SVM: Margem Flexível e Kernel
+  ══════════════ -->
+  <section class="topic" id="svm-kernel">
+    <div class="topic-header">
+      <div class="topic-icon" style="background:var(--gold-soft);color:var(--gold)">🌀</div>
+      <div>
+        <h3>08 · SVM: Margem Flexível &amp; Kernel</h3>
+        <div class="qs">5 questões</div>
+      </div>
+    </div>
+
+    <div class="term-grid">
+      <div class="term">
+        <div class="term-name">Margem Rígida vs. Margem Flexível</div>
+        <div class="term-desc">
+          <strong style="color:var(--warn)">Rígida:</strong> nenhum ponto pode cruzar a fronteira da margem — exige dados linearmente separáveis.<br>
+          <strong style="color:var(--ok)">Flexível:</strong> permite violações com folga ξ (xi) — necessária para dados ruidosos do mundo real.
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Parâmetro C — Custo de Violação</div>
+        <div class="term-desc">
+          <strong style="color:var(--err)">C alto</strong> → poucas violações toleradas → margem estreita → mais vetores de suporte → risco de overfitting<br>
+          <strong style="color:var(--ok)">C baixo</strong> → mais violações toleradas → margem larga → mais suave, melhor generalização
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Folga ξ (xi) — Interpretação</div>
+        <div class="term-desc">
+          <code>ξ = máx(0, 1 − y · f(x))</code><br><br>
+          <span class="badge ok">ξ = 0</span> fora da margem, classificado corretamente<br>
+          <span class="badge warn">0 &lt; ξ &lt; 1</span> dentro da margem, classificado corretamente<br>
+          <span class="badge err">ξ &gt; 1</span> do lado errado do hiperplano (classificado incorretamente)
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Truque do Kernel</div>
+        <div class="term-desc">
+          Permite calcular <em>produtos internos no espaço de características</em> sem calcular explicitamente o mapeamento φ(x). A fronteira no espaço original pode ser <em>curva</em>.<br><br>
+          Exemplos: kernel linear, polinomial, RBF (Gaussiano).
+        </div>
+      </div>
+
+      <div class="term">
+        <div class="term-name">Vantagem e Desvantagem da SVM</div>
+        <div class="term-desc">
+          <strong style="color:var(--ok)">✓ Vantagem:</strong> problema convexo → <em>mínimo global garantido e único</em> — diferente das redes neurais que têm múltiplos mínimos locais<br><br>
+          <strong style="color:var(--err)">✗ Desvantagem:</strong> exige escolher o kernel e seus parâmetros (C, grau, γ) — desempenho sensível a essas escolhas
+        </div>
+      </div>
+    </div>
+
+    <div class="bizu">
+      <div class="bizu-title">⚡ Bizu</div>
+      <ul>
+        <li>Margem <strong>rígida</strong> = zero violações | Margem <strong>flexível</strong> = tolera violações com folga ξ</li>
+        <li>C alto = perfeccionista → estreita a margem → overfitting | C baixo = tolerante → margem larga</li>
+        <li>ξ=0 (ok, fora) | 0&lt;ξ&lt;1 (ok, dentro) | ξ&gt;1 (errado, do lado errado)</li>
+        <li>Kernel = calcula produto interno sem φ(x) → fronteira curva no espaço original</li>
+        <li>SVM = convexo → <strong>mínimo global único</strong> | Redes Neurais = não convexo → mínimos locais</li>
+        <li>C e kernel são hiperparâmetros — SVM <strong>não</strong> é livre de parâmetros!</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── FOOTER CTA ── -->
+  <div class="footer-cta">
+    <p>Pronto para testar seus conhecimentos em IA?</p>
+    <a class="btn-quiz" href="index.html" style="font-size:1rem;padding:12px 28px;">Iniciar o Quiz →</a>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+  window.addEventListener('scroll', () => {
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+    document.getElementById('readProgress').style.width = pct + '%';
+  });
+</script>
+</body>
+</html>
